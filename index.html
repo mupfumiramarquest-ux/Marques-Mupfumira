@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MT MUPFUMIRA</title>
+<meta name="claude:search" content="A forex trading workspace: import candle data as CSV to chart it, size positions with a risk calculator, and keep a trade journal with statistics. Dark black and gold style.">
+<style>
+:root{color-scheme:dark;--bg:#000000;--panel:#14110b;--line:#3d3115;--text:#f7f1e1;--mute:#a89c7c;--blue:#d4af37;--up:#f3d878;--down:#a8842a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;z-index:5;display:flex;gap:6px;overflow-x:auto;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header b{margin-right:8px;white-space:nowrap;color:var(--blue)}
+button,input,select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-width:0}
+button{cursor:pointer;white-space:nowrap}button.on{color:#000;font-weight:600;background:var(--blue);border-color:var(--blue)}button:disabled{opacity:.35}
+:focus-visible{outline:2px solid var(--blue)}
+main{max-width:980px;margin:auto;padding:12px}section{display:none}section.on{display:block}
+h1{font:700 30px/1.15 Georgia,serif;color:var(--blue);margin:8px 0;border-bottom:2px solid #d4af37;padding-bottom:10px}h2{font:700 19px Georgia,serif;margin:18px 0 8px}.mute{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}
+label{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:13px;flex:1 1 130px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:500}
+#chart{height:380px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.stats div{background:var(--panel);padding:10px}.stats strong{display:block;font-size:20px}
+.up{color:var(--up)}.down{color:var(--down)}
+header{position:fixed;left:0;top:env(safe-area-inset-top,0px);bottom:0;width:104px;flex-direction:column;align-items:stretch;overflow-y:auto;border:0;border-right:1px solid var(--blue);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+header button{white-space:normal;text-align:left;font-size:13px;flex:none}header b{font-size:13px;white-space:normal}
+body{padding-left:104px}
+.stats,#chart{border-color:var(--blue);box-shadow:0 0 14px #d4af3733}
+@media(min-width:700px){header{width:190px}header button{font-size:15px}body{padding-left:190px}}
+</style></head><body>
+<header><b>MT MUPFUMIRA</b><button data-v="hello">Welcome</button><button data-v="home">Command Centre</button><button data-v="market">Trade</button><button data-v="risk">Risk</button><button data-v="journal">Trade log</button><button data-v="ask">Marques Intellect</button><button data-v="goals">Goals</button><button data-v="estate">Real estate</button><button data-v="fit">Fitness</button></header>
+<main>
+<section id="hello"><h1>Welcome, Marques Tanaka Mupfumira</h1><blockquote style="border-left:3px solid var(--blue);margin:12px 0;padding-left:12px">“Sky was never the limit.”<br><span class="mute">Kenneth Lobengula, my late uncle and mentor</span></blockquote><p>Discipline first. Check your mind, check your setup, then log the trade.</p><div class="row"><button class="on" data-v="home">Open dashboard</button></div></section>
+<section id="home">
+<h2>System status</h2><div class="stats" id="lvl"></div>
+<h2>Equity curve (R)</h2><svg id="eq" viewBox="0 0 300 90" preserveAspectRatio="none" style="width:100%;height:150px;border:1px solid var(--line)"></svg><h2>Leak detector</h2><div id="leaks"></div><h2>Daily quests</h2><div id="quests"></div><h2>Numbers</h2><div class="stats" id="top"></div>
+<h2>Watchlist</h2>
+<div class="scroll"><table id="watch"></table></div>
+<div class="row"><input id="newPair" placeholder="Add symbol, e.g. EURGBP"><button id="addPair">Add to watchlist</button></div>
+<p class="mute">No live prices. Last close comes from files you import (historical data). Bias is your own call.</p>
+<h2>Recent trades</h2><div class="scroll"><table id="recent"></table></div>
+</section>
+<section id="market">
+<h2>Live chart</h2><div class="row"><select id="live"></select></div><div id="tv" style="height:420px;border:1px solid var(--blue)"></div>
+<h2>Practice trade</h2><div class="row"><label>Direction<select id="od"><option value="1">Buy</option><option value="-1">Sell</option></select></label><label>Entry<input id="oe" type="number" step="any"></label><label>Stop loss<input id="os" type="number" step="any"></label><label>Take profit<input id="ot" type="number" step="any"></label><label>Lots<input id="ol" type="number" step="0.01" value="0.01"></label><label>USDJPY rate (JPY crosses)<input id="oj" type="number" step="any"></label><label>Mood<select id="om"><option>Calm</option><option>Excited</option><option>Anxious</option><option>Angry</option><option>Chasing a loss</option><option>Tired</option></select></label><label>Followed rules?<select id="of"><option>Yes</option><option>No</option></select></label><label>Reason<input id="on"></label></div>
+<p id="est"></p><button id="open" class="on">Open practice trade</button><div id="pos"></div><h2>Your own candle data</h2>
+<div class="row"><label>Symbol<select id="sym"></select></label><label>Candle CSV (time, open, high, low, close)<input type="file" id="file" accept=".csv,.txt"></label></div>
+<div class="row" id="tfs"></div>
+<p><a href="https://www.tradingview.com/chart/" target="_blank" rel="noopener" style="color:var(--blue)">Open live charts on TradingView</a></p><p id="msg" class="mute">Import a CSV exported from MT5 or TradingView. Times are read as given in the file.</p>
+<div class="row"><button id="ema">EMA 20 / 50</button><button id="rep">Start replay</button><button id="step">Next candle</button><input id="lv" type="number" step="any" placeholder="Price level" style="width:120px"><button id="lvadd">Draw level</button><button id="lvclr">Clear levels</button></div><p class="mute">Replay hides the future: mark your plan, then step forward and see if it held. Importing a file or switching symbol ends replay.</p><div id="chart"></div>
+</section>
+<section id="risk">
+<h2>Profit calculator</h2><div class="row"><label>Pair<select id="kp"></select></label><label>Direction<select id="kd"><option value="1">Buy</option><option value="-1">Sell</option></select></label><label>Entry<input id="ke" type="number" step="any"></label><label>Exit<input id="kx" type="number" step="any"></label><label>Lots<input id="kl" type="number" step="0.01"></label></div><p id="kout" class="mute">For pairs ending in USD, and gold.</p>
+<h2>Position size (USD account)</h2>
+<div class="row">
+<label>Balance $<input id="bal" type="number"></label><label>Risk %<input id="pct" type="number" step="0.1" value="1"></label>
+<label>Max risk per trade %<input id="max" type="number" step="0.1" value="1"></label><label>Daily loss limit $<input id="day" type="number"></label>
+<label>Pair<select id="rp"></select></label><label>Entry<input id="en" type="number" step="any"></label>
+<label>Stop loss<input id="sl" type="number" step="any"></label><label>Take profit<input id="tp" type="number" step="any"></label>
+<label id="convL">USD rate of quote currency<input id="conv" type="number" step="any" placeholder="e.g. USDJPY 150"></label>
+</div>
+<div class="stats" id="out"></div><p id="warn" class="down"></p>
+<p class="mute">Gold assumes 100 oz per lot; forex 100,000 units. Check your broker’s contract size. Spread, commission and correlated positions are not included.</p>
+</section>
+<section id="journal">
+<h2>Before the trade</h2><p class="mute">Practice and demo trades. Live and prop firm accounts require you to be 18.</p>
+<div class="row"><label>How do you feel?<select id="mood"><option value="">Choose</option><option>Calm</option><option>Excited</option><option>Anxious</option><option>Angry</option><option>Chasing a loss</option><option>Tired</option></select></label></div>
+<div id="crit"></div><p id="gate"></p><h2>Log a trade</h2>
+<div class="row">
+<label>Date<input id="jd" type="date"></label><label>Pair<select id="jp"></select></label>
+<label>Setup<select id="js"><option>Pro-swing, pro-internal</option><option>Pro-swing, counter-internal</option><option>Counter-swing, pro-internal</option><option>Counter-swing, counter-internal</option></select></label>
+<label>Result $ (loss negative)<input id="jm" type="number" step="any"></label><label>Result in R<input id="jr" type="number" step="any"></label>
+<label>Followed rules?<select id="jf"><option>Yes</option><option>No</option></select></label>
+<label>Reason, emotion, mistakes<input id="jn"></label><button id="save" class="on">Save trade</button>
+</div>
+<p id="jmsg" class="down"></p>
+<div class="stats" id="stats"></div>
+<h2>By setup</h2><div class="scroll"><table id="by"></table></div>
+<h2>All trades</h2><div class="scroll"><table id="all"></table></div>
+</section>
+<section id="ask"><h2>Marques Intellect</h2><div id="chat" style="white-space:pre-wrap"></div><div class="row"><input id="q" style="flex:1" placeholder="Ask about your trades or strategy"><button id="send" class="on">Send</button></div><p class="mute">Powered by Claude. It sees your logged trades and goals, not live markets or your chart.</p></section>
+<section id="goals"><details><summary>Back up or move your data</summary><p class="mute">Back up, copy the text somewhere safe, then paste it on another device and restore.</p><textarea id="bk" rows="4" style="width:100%;background:var(--panel);color:var(--text)"></textarea><div class="row"><button id="bout">Back up</button><button id="bin">Restore</button></div></details><h2>Goals for the year</h2><div class="row"><label>Goal<input id="gn"></label><label>Price $<input id="gp" type="number"></label><label>Saved so far $<input id="gs" type="number"></label><button id="gadd" class="on">Add goal</button></div><div id="glist" class="scroll"></div></section>
+<section id="estate"><h2>Real estate</h2><div class="row"><label>Property<input id="pn"></label><label>Bought for $<input id="pc" type="number"></label><label>Received $<input id="pr" type="number"></label><label>Tax paid $<input id="pt" type="number"></label><button id="padd" class="on">Add property</button></div><div class="stats" id="pstats"></div><div class="scroll"><table id="plist"></table></div></section>
+<section id="fit"><h2>Fitness journey</h2><div class="row"><label>Height cm<input id="ht" type="number" ></label><label>Weight kg<input id="wt" type="number" ></label></div><div class="stats" id="bmi"></div>
+<p>Your aim is to be lean and strong. If you are under 18 you may still be growing, and BMI is judged by age, so have a doctor or nurse check any weight target first. Don’t skip meals or crash diet.</p>
+<div class="scroll"><table><tr><th>Day<th>Session<tr><td>Mon<td>Push: incline push-ups, pike push-ups, bench dips, 3×8–12; plank<tr><td>Tue<td>Easy run/walk 20–30 min<tr><td>Wed<td>Legs: squats, lunges, glute bridges, 3×10–15; dead bug<tr><td>Thu<td>Rest or walk<tr><td>Fri<td>Pull: table or bar rows, assisted pull-ups, dead hangs, 3×5–10<tr><td>Sat<td>Jog 25–35 min at talking pace<tr><td>Sun<td>Rest</table></div>
+<h2>Meals</h2><div class="scroll"><table><tr><th>Meal<th>Ideas<tr><td>Breakfast<td>Eggs and bread, or oats with milk and peanut butter<tr><td>Lunch<td>Sadza or rice, beans or chicken, rape or covo<tr><td>Supper<td>Sadza, potatoes or spaghetti, beef, kapenta or eggs, cabbage, tomato and onion<tr><td>Snack<td>Fruit, milk, sweet potato</table></div><p class="mute">Eat regular meals, include protein and vegetables, and drink water.</p><p class="mute">Warm up first. Add reps slowly, and stop if joints or chest hurt. Start runs as run/walk intervals.</p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={pairs:['EURUSD','GBPUSD','USDJPY','XAUUSD','GBPJPY','AUDUSD','USDCAD'],bias:{},trades:[],data:{},set:{},goals:[],props:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('edge')||'{}'))}catch(e){}
+function store(){try{localStorage.setItem('edge',JSON.stringify(S));return true}catch(e){return false}}
+const money=n=>(n<0?'-$':'$')+Math.abs(n).toFixed(2);
+const stat=a=>a.map(([k,v])=>`<div><span class="mute">${k}</span><strong>${v}</strong></div>`).join('');
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function session(){const d=new Date(),h=d.getUTCHours(),w=d.getUTCDay();if(w==6||w==0&&h<22||w==5&&h>=22)return'Weekend';
+return [['Sydney',22,7],['Tokyo',0,9],['London',8,17],['New York',13,22]].filter(([,a,b])=>a<b?h>=a&&h<b:h>=a||h<b).map(x=>x[0]).join(', ')}
+function calc(t){const n=t.length,w=t.filter(x=>x.m>0),l=t.filter(x=>x.m<0),sum=a=>a.reduce((s,x)=>s+x.m,0),r=t.filter(x=>x.r!==null);
+return{n,net:sum(t),win:n?(w.length/n*100).toFixed(0)+'%':'–',pf:l.length?(sum(w)/-sum(l)).toFixed(2):'–',r:r.length?(r.reduce((s,x)=>s+x.r,0)/r.length).toFixed(2)+'R':'–',broke:t.filter(x=>x.f=='No').length}}
+function options(){for(const id of['sym','rp','jp','kp']){const v=$(id).value;$(id).innerHTML=S.pairs.map(p=>`<option>${esc(p)}</option>`).join('');if(S.pairs.includes(v))$(id).value=v}}
+function table(list,del){return list.length?'<tr><th>Date<th>Pair<th>Setup<th>Result<th>R<th>Rules<th>Notes<th></tr>'+list.map(x=>`<tr><td>${x.d}<td>${esc(x.p)}<td>${x.s}<td class="${x.m<0?'down':'up'}">${money(x.m)}<td>${x.r??'–'}<td>${x.f}<td>${esc(x.n)}<td>${del?`<button data-del="${x.id}">Delete</button>`:''}`).join(''):'<tr><td class="mute">No trades yet. Log one in Journal.'}
+function render(){const c=calc(S.trades),bal=+S.set.bal||0;
+$('top').innerHTML=stat([['Balance (entered in Risk)',bal?money(bal):'–'],['Net from journal',money(c.net)],['Today',money(S.trades.filter(x=>x.d==today()).reduce((s,x)=>s+x.m,0))],['Open sessions (approx.)',session()]]);
+$('watch').innerHTML='<tr><th>Symbol<th>Last imported close<th>Daily bias<th></tr>'+S.pairs.map(p=>{const d=S.data[p],k=d&&d[d.length-1];return`<tr><td>${esc(p)}<td>${k?k.close+' <span class="mute">'+new Date(k.time*1000).toISOString().slice(0,10)+'</span>':'–'}<td><select data-bias="${esc(p)}">${['Not set','Bullish','Bearish'].map(b=>`<option ${S.bias[p]==b?'selected':''}>${b}</option>`).join('')}</select><td><button data-rm="${esc(p)}">Remove</button>`}).join('');
+$('recent').innerHTML=table(S.trades.slice(-5).reverse());$('all').innerHTML=table(S.trades.slice().reverse(),true);
+$('stats').innerHTML=stat([['Trades',c.n],['Win rate',c.win],['Profit factor',c.pf],['Average R',c.r],['Rule breaks',c.broke]])+(c.n<100?'<div class="mute">Under 100 trades: too few to judge an edge.</div>':'');
+$('by').innerHTML='<tr><th>Setup<th>Trades<th>Win rate<th>Net</tr>'+[...new Set(S.trades.map(x=>x.s))].map(s=>{const k=calc(S.trades.filter(x=>x.s==s));return`<tr><td>${s}<td>${k.n}<td>${k.win}<td>${money(k.net)}`}).join('');risk()}
+function risk(){for(const k of['bal','pct','max','day'])S.set[k]=$(k).value;store();
+const p=$('rp').value,[bal,pct,max,day,en,sl,tp,conv]=['bal','pct','max','day','en','sl','tp','conv'].map(i=>+$(i).value),gold=p=='XAUUSD';
+const quote=p.slice(3),base=p.slice(0,3),cross=quote!='USD'&&base!='USD';$('convL').style.display=cross?'':'none';
+$('out').innerHTML='';$('warn').textContent='';
+if(!/^([A-Z]{6})$/.test(p)){$('warn').textContent='The calculator supports six-letter forex pairs and XAUUSD.';return}
+if(!(bal>0&&pct>0&&en>0&&sl>0&&en!=sl)||cross&&!conv)return;
+const size=gold?100:1e5,pip=gold?.1:quote=='JPY'?.01:.0001;
+let fx=quote=='USD'?1:base=='USD'?1/en:['EUR','GBP','AUD','NZD'].includes(quote)?conv:1/conv;
+const perLot=Math.abs(en-sl)*size*fx,lots=Math.floor(bal*pct/100/perLot*100+1e-9)/100,maxLots=Math.floor(bal*max/100/perLot*100+1e-9)/100,loss=lots*perLot;
+const long=sl<en,okTp=tp>0&&(long?tp>en:tp<en),rr=okTp?Math.abs(tp-en)/Math.abs(en-sl):0;
+$('out').innerHTML=stat([['Lots',lots.toFixed(2)],['Loss at stop',money(loss)],['Profit at target',okTp?money(loss*rr):'–'],['Reward to risk',okTp?rr.toFixed(2)+':1':'–'],['Stop distance',(Math.abs(en-sl)/pip).toFixed(1)+' pips'],['Max lots at your limit',maxLots.toFixed(2)]]);
+const lost=-S.trades.filter(x=>x.d==today()).reduce((s,x)=>s+x.m,0),w=[];
+if(pct>max)w.push('Risk is above your per-trade limit.');if(tp&&!okTp)w.push('Take profit is on the wrong side of entry.');if(okTp&&rr<2)w.push('Reward to risk is below 2:1.');
+if(day&&lost+loss>=day*.8)w.push('This trade takes you to 80% or more of your daily loss limit.');if(!lots)w.push('Too small for 0.01 lots at this risk. Skip it.');
+$('warn').textContent=w.join(' ')}
+let chart,series,tf=0,bar=0,total=0,useEma=false,emas=[],lines=[];
+function draw(){const d=S.data[$('sym').value]||[];let gap=Infinity;for(let i=1;i<d.length;i++)gap=Math.min(gap,d[i].time-d[i-1].time);
+if(tf<gap&&d.length)tf=gap;
+$('tfs').innerHTML=[['5M',300],['15M',900],['1H',3600],['4H',14400],['Daily',86400]].map(([n,s])=>`<button data-tf="${s}" class="${tf==s?'on':''}" ${!d.length||s<gap?'disabled':''}>${n}</button>`).join('');
+if(!window.LightweightCharts){$('chart').textContent='Chart library did not load. Check your connection and reload.';return}
+if(!chart){chart=LightweightCharts.createChart($('chart'),{autoSize:true,layout:{background:{color:'#000000'},textColor:'#a89c7c'},grid:{vertLines:{color:'#1c180d'},horzLines:{color:'#1c180d'}},timeScale:{timeVisible:true}});series=chart.addCandlestickSeries({upColor:'#f3d878',downColor:'#a8842a',wickUpColor:'#f3d878',wickDownColor:'#a8842a',borderVisible:false});emas=['#d4af37','#f7f1e1'].map(color=>chart.addLineSeries({color,lineWidth:1,priceLineVisible:false,lastValueVisible:false}))}
+const out=[];for(const k of d){const t=Math.floor(k.time/(tf||1))*(tf||1),l=out[out.length-1];if(l&&l.time==t){l.high=Math.max(l.high,k.high);l.low=Math.min(l.low,k.low);l.close=k.close}else out.push({...k,time:t})}
+const last=d.length?d[d.length-1].close:0,prec=last>500?2:last>20?3:5;series.applyOptions({priceFormat:{type:'price',precision:prec,minMove:10**-prec}});const shown=bar?out.slice(0,bar):out;series.setData(shown);total=out.length;
+emas.forEach((l,i)=>{const k=2/([20,50][i]+1);let v;l.setData(useEma?shown.map(c=>({time:c.time,value:v=v===undefined?c.close:c.close*k+v*(1-k)})):[])})}
+function parse(text){const rows=text.trim().split(/\r?\n/),sep=rows[0].includes('\t')?'\t':rows[0].includes(';')?';':',';
+const h=rows[0].toLowerCase().replace(/[<>"]/g,'').split(sep),ix=n=>h.indexOf(n),di=ix('date'),ti=ix('time'),c=['open','high','low','close'].map(ix);
+if(c.includes(-1)||di<0&&ti<0)throw Error('Header needs time (or date), open, high, low, close.');
+const m=new Map();for(const r of rows.slice(1)){const v=r.replace(/"/g,'').split(sep);let s=di>=0?v[di]+(ti>=0?' '+v[ti]:''):v[ti];if(!s)continue;let t;
+if(/^\d{9,}$/.test(s))t=+s>1e11?+s/1000:+s;else{s=s.replace(/\./g,'-').replace(' ','T');if(s.length==10)s+='T00:00';if(!/(Z|[+-]\d\d:?\d\d)$/.test(s))s+='Z';t=Date.parse(s)/1000}
+const [open,high,low,close]=c.map(i=>parseFloat(v[i]));if([t,open,high,low,close].every(Number.isFinite))m.set(t,{time:Math.floor(t),open,high,low,close})}
+if(!m.size)throw Error('No readable candles. Use dates like 2026-12-29 13:00.');return[...m.values()].sort((a,b)=>a.time-b.time)}
+const CR=['Higher timeframe bias is clear','Price is at my point of interest','Lower timeframe confirms (sweep, BOS or CHoCH)','Stop loss is set and risk is within my limit','Reward to risk is at least 2:1'];
+$('crit').innerHTML=CR.map(c=>`<p><input type="checkbox" class="cr"> ${c}</p>`).join('');
+function gate(){const m=$('mood').value,n=document.querySelectorAll('.cr:checked').length,ok=m=='Calm'&&n==CR.length;$('gate').className=ok?'up':'down';$('gate').textContent=ok?'All conditions met.':!m?'Check in with yourself first.':m!='Calm'?'You are not calm. Step away before trading.':`${n} of ${CR.length} conditions met. Wait.`}
+function extra(){$('glist').innerHTML=S.goals.map((g,i)=>`<p><input type="checkbox" data-done="${i}" ${g.done?'checked':''}> ${esc(g.n)}: ${g.done?'<span class="up">achieved</span>':g.p?`${money(g.s)} of ${money(g.p)}, ${money(Math.max(0,g.p-g.s))} to go <progress max="${g.p}" value="${g.s}"></progress> <button data-top="${i}">Add $50</button>`:'in progress'} <button data-gx="${i}">Remove</button></p>`).join('')||'<p class="mute">Add your first goal.</p>';
+const sum=k=>S.props.reduce((a,x)=>a+x[k],0);$('pstats').innerHTML=stat([['Properties bought',S.props.length],['Spent buying',money(sum('c'))],['Total revenue',money(sum('r'))],['Tax paid',money(sum('t'))],['Net after cost and tax',money(sum('r')-sum('c')-sum('t'))]]);
+$('plist').innerHTML=S.props.map((x,i)=>`<tr><td>${esc(x.n)}<td>${money(x.c)}<td>${money(x.r)}<td>${money(x.t)}<td><button data-px="${i}">Remove</button>`).join('');
+const h=$('ht').value/100,w=+$('wt').value;$('bmi').innerHTML=stat([['Height',$('ht').value+' cm'],['Weight',w+' kg'],['BMI',h&&w?(w/h/h).toFixed(1):'–']])}
+$('gadd').onclick=()=>{if(!$('gn').value)return;S.goals.push({n:$('gn').value,p:+$('gp').value,s:+$('gs').value,done:false});store();$('gn').value=$('gp').value=$('gs').value='';extra()};
+$('padd').onclick=()=>{if(!$('pn').value)return;S.props.push({n:$('pn').value,c:+$('pc').value,r:+$('pr').value,t:+$('pt').value});store();$('pn').value=$('pc').value=$('pr').value=$('pt').value='';extra()};
+$('ht').oninput=$('wt').oninput=()=>{S.ht=$('ht').value;S.wt=$('wt').value;store();extra()};
+if(S.ht)$('ht').value=S.ht;if(S.wt)$('wt').value=S.wt;
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.done!==undefined){S.goals[d.done].done=e.target.checked;store();extra()}gate()});
+document.addEventListener('click',e=>{const d=e.target.dataset;if(d.top!==undefined)S.goals[d.top].s+=50;else if(d.gx!==undefined)S.goals.splice(d.gx,1);else if(d.px!==undefined)S.props.splice(d.px,1);else return;store();extra()});
+let ai=null;const hist=[];
+window.claude?.use('sample').then(a=>ai=a);
+$('send').onclick=async()=>{const q=$('q').value.trim();if(!q)return;if(!ai){$('chat').textContent='Claude is not available in this view.';return}
+const out=document.createElement('p');$('chat').append('\nYou: '+q,out);$('q').value='';$('send').disabled=true;
+const sys='You are the assistant inside a trading study app for Marques, who is under 18, so trading is practice or demo only. Be direct and honest, never promise profit or give buy/sell signals, say when unsure. Keep it short. His data: '+JSON.stringify({trades:S.trades.slice(-50),goals:S.goals});
+try{const res=await ai([{role:'user',content:sys},{role:'assistant',content:'Understood.'},...hist.slice(-6),{role:'user',content:q}],{cache:false,onText:({text})=>out.textContent=text});hist.push({role:'user',content:q},{role:'assistant',content:res.text})}catch(x){out.textContent='No answer this time. Try again later.'}$('send').disabled=false};
+const QS=['Review higher timeframe bias','Journal or backtest one setup','Complete today’s training or rest plan','Study or learn a skill for 30 minutes'];
+function system(){S.q=S.q||{};const t=today(),done=S.q[t]||[];
+const xp=Object.values(S.q).reduce((a,x)=>a+x.length*25,0)+S.trades.filter(x=>x.f=='Yes').length*20;
+$('lvl').innerHTML=stat([['Level',1+Math.floor(xp/200)],['XP to next level',200-xp%200],['Quests today',done.length+' of '+QS.length]]);
+$('quests').innerHTML=QS.map((q,i)=>`<p><input type="checkbox" data-quest="${i}" ${done.includes(i)?'checked':''}> ${q} <span class="mute">+25 XP</span></p>`).join('')}
+document.addEventListener('change',e=>{const i=e.target.dataset.quest;if(i===undefined)return;const t=today(),d=new Set(S.q[t]||[]);e.target.checked?d.add(+i):d.delete(+i);S.q[t]=[...d];store();system()});
+function profit(){const p=$('kp').value,e=+$('ke').value,x=+$('kx').value,l=+$('kl').value;
+if(!/USD$/.test(p)){$('kout').textContent='Choose a pair ending in USD, or gold.';return}
+if(!(e&&x&&l))return;$('kout').textContent='Profit before costs: '+money((x-e)*(+$('kd').value)*l*(p=='XAUUSD'?100:1e5))}
+['kp','kd','ke','kx','kl'].forEach(i=>$(i).oninput=profit);
+$('ema').onclick=()=>{useEma=!useEma;$('ema').classList.toggle('on',useEma);draw()};
+$('rep').onclick=()=>{if(total<20)return;bar=bar?0:Math.floor(total/2);$('rep').textContent=bar?'End replay':'Start replay';draw()};
+$('step').onclick=()=>{if(bar&&bar<total){bar++;draw()}};
+$('lvadd').onclick=()=>{const v=+$('lv').value;if(v&&series){lines.push(series.createPriceLine({price:v,color:'#d4af37',lineWidth:1,axisLabelVisible:true}));$('lv').value=''}};
+$('lvclr').onclick=()=>{lines.forEach(l=>series.removePriceLine(l));lines=[]};
+function insight(){const t=S.trades.filter(x=>x.r!==null);let sum=0;const pts=[0,...t.map(x=>sum+=x.r)],lo=Math.min(...pts),span=Math.max(...pts)-lo||1;
+$('eq').innerHTML=t.length?`<polyline fill="none" stroke="#d4af37" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts.map((v,i)=>i/(pts.length-1)*300+','+(85-(v-lo)/span*80)).join(' ')}"/>`:'<text x="10" y="45" fill="#a89c7c" font-size="10">Log trades with an R result to see your curve.</text>';
+const g={};for(const x of t){const mood=x.n.split(',')[0];for(const k of[x.f=='Yes'?'Followed rules':'Broke rules',x.s,x.p,...(['Calm','Excited','Anxious','Angry','Chasing a loss','Tired'].includes(mood)?['Feeling '+mood.toLowerCase()]:[])]){(g[k]=g[k]||[]).push(x.r)}}
+const bad=Object.entries(g).map(([k,a])=>[k,a.reduce((s,v)=>s+v,0),a.length]).filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,3);
+$('leaks').innerHTML=bad.map(([k,v,n])=>`<p class="down">${esc(k)}: ${v.toFixed(2)}R over ${n} trade${n>1?'s':''}${n<20?' (too few to be sure)':''}</p>`).join('')||'<p class="mute">No losing pattern recorded yet.</p>'}
+const TK=['live'];
+function fill(){const v=$('live').value;$('live').innerHTML=S.pairs.map(p=>`<option>${esc(p)}</option>`).join('');if(S.pairs.includes(v))$('live').value=v}
+let loaded='';
+function live(){const p=$('live').value;if(p==loaded)return;loaded=p;const sym=(p=='XAUUSD'?'OANDA:':'FX:')+p;
+if(window.claude){$('tv').style.height='auto';$('tv').innerHTML=`<p style="padding:10px">The live chart appears on your own hosted website. Here, <a style="color:var(--blue)" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(sym)}">open ${esc(p)} on TradingView</a>.</p>`;return}
+$('tv').innerHTML='<div class="tradingview-widget-container__widget" style="height:100%"></div>';const x=document.createElement('script');x.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';x.async=true;x.text=JSON.stringify({symbol:sym,interval:'15',theme:'dark',autosize:true,allow_symbol_change:false});$('tv').appendChild(x)}
+function value(o,exit){const q=o.p.slice(3),diff=(exit-o.e)*o.dir*o.l*(o.p=='XAUUSD'?100:1e5);if(q=='USD')return diff;if(o.p.startsWith('USD'))return diff/exit;if(q=='JPY'&&o.j)return diff/o.j;return null}
+function ticket(){const o={p:$('live').value,dir:+$('od').value,e:+$('oe').value,sl:+$('os').value,tp:+$('ot').value,l:+$('ol').value,j:+$('oj').value};
+if(!(o.e>0&&o.sl>0&&o.tp>0&&o.l>0))return{msg:'Enter entry, stop, target and lots.'};
+if((o.e-o.sl)*o.dir<=0||(o.tp-o.e)*o.dir<=0)return{msg:'Stop or target is on the wrong side of entry.'};
+const win=value(o,o.tp),loss=value(o,o.sl);if(win===null)return{msg:'JPY crosses need the USDJPY rate. Other crosses are not supported.'};
+return{o,msg:`Estimated at target: ${money(win)}. At stop: ${money(loss)}. Reward to risk ${((o.tp-o.e)/(o.e-o.sl)).toFixed(2)}:1. Before spread and fees.`}}
+function positions(){S.open=S.open||[];$('pos').innerHTML=S.open.map((o,i)=>`<p>${esc(o.p)} ${o.dir>0?'buy':'sell'} ${o.l} at ${o.e} <input id="x${i}" type="number" step="any" placeholder="Exit price" style="width:120px"> <button data-close="${i}">Close and journal</button></p>`).join('')||'<p class="mute">No open practice trades.</p>'}
+['od','oe','os','ot','ol','oj','live'].forEach(i=>$(i).addEventListener('input',()=>$('est').textContent=ticket().msg));
+$('live').addEventListener('change',()=>live());
+$('open').onclick=()=>{const t=ticket();$('est').textContent=t.msg;if(!t.o)return;S.open.push({...t.o,m:$('om').value,f:$('of').value,n:$('on').value});store();positions()};
+document.addEventListener('click',e=>{const i=e.target.dataset.close;if(i===undefined)return;const o=S.open[i],x=+$('x'+i).value;if(!(x>0))return;const m=value(o,x);
+S.trades.push({id:Date.now(),d:today(),p:o.p,s:'Practice '+(o.dir>0?'buy':'sell'),m:Math.round(m*100)/100,r:Math.round((x-o.e)*o.dir/Math.abs(o.e-o.sl)*100)/100,f:o.f,n:o.m+', '+o.n});S.open.splice(i,1);store();positions();$('est').textContent='Saved to your journal: '+money(m)});
+$('bout').onclick=()=>{$('bk').value=JSON.stringify({...S,data:{}})};
+$('bin').onclick=()=>{try{const d=JSON.parse($('bk').value,(k,v)=>typeof v=='string'?v.replace(/[<>"&]/g,''):v);if(!Array.isArray(d.trades))throw 0;Object.assign(S,d);store();location.reload()}catch(x){$('bk').value='That is not a valid backup.'}};
+function show(v){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==v));document.querySelectorAll('header button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));if(v=='market'){fill();live();positions();draw()}else render();extra();gate();system();insight()}
+document.addEventListener('click',e=>{const d=e.target.dataset;if(d.v)show(d.v);if(d.tf){tf=+d.tf;bar=0;draw()}
+if(d.rm){S.pairs=S.pairs.filter(p=>p!=d.rm);store();options();render()}
+if(d.del){if(e.target.textContent=='Delete'){e.target.textContent='Confirm delete';return}S.trades=S.trades.filter(x=>x.id!=d.del);store();render()}});
+document.addEventListener('change',e=>{if(e.target.dataset.bias){S.bias[e.target.dataset.bias]=e.target.value;store()}});
+$('addPair').onclick=()=>{const p=$('newPair').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(p&&!S.pairs.includes(p)){S.pairs.push(p);store();options();render()}$('newPair').value=''};
+$('sym').onchange=()=>{tf=0;bar=0;lines.forEach(l=>series.removePriceLine(l));lines=[];draw()};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>1e7)throw Error('File is over 10 MB.');const p=$('sym').value;S.data[p]=parse(await f.text()).slice(-20000);tf=0;bar=0;draw();chart&&chart.timeScale().fitContent();
+$('msg').textContent=`Historical data: ${S.data[p].length} candles for ${p}.`+(store()?'':' Too large to save, so re-import after reloading.')}catch(x){$('msg').textContent=x.message}e.target.value=''};
+$('save').onclick=()=>{if(!$('mood').value){$('jmsg').textContent='Choose how you felt first.';return}if(!$('jd').value||$('jm').value===''){$('jmsg').textContent='Add a date and a result.';return}
+S.trades.push({id:Date.now(),d:$('jd').value,p:$('jp').value,s:$('js').value,m:+$('jm').value,r:$('jr').value===''?null:+$('jr').value,f:$('jf').value,n:$('mood').value+', '+document.querySelectorAll('.cr:checked').length+'/5 met. '+$('jn').value});
+$('jmsg').textContent=store()?'':'Could not save on this device.';$('jm').value=$('jr').value=$('jn').value='';render()};
+for(const k of['bal','pct','max','day'])if(S.set[k])$(k).value=S.set[k];
+['bal','pct','max','day','rp','en','sl','tp','conv'].forEach(i=>$(i).oninput=risk);
+$('jd').value=today();options();show('hello');
+</script></body></html>
